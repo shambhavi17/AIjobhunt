@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Job Hunt — Smart Job Aggregator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0f1117;
+      --bg-card: #1a1d27;
+      --bg-card-hover: #222632;
+      --bg-sidebar: #161922;
+      --bg-overlay: #1a1d27;
+      --border: #2a2e3a;
+      --border-light: #353948;
+      --text: #e4e6ed;
+      --text-muted: #8b8fa3;
+      --text-dim: #5e6275;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-bg: rgba(99, 102, 241, 0.12);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.12);
+      --orange: #f59e0b;
+      --orange-bg: rgba(245, 158, 11, 0.12);
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ========== HEADER ========== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .logo span {
+      font-weight: 400;
+      opacity: 0.7;
+    }
+
+    /* Search bar in header */
+    .search-container {
+      flex: 1;
+      max-width: 520px;
+      margin: 0 32px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 16px 10px 42px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--text-dim); }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: 15px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .job-count {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .job-count strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .source-badges {
+      display: flex;
+      gap: 6px;
+    }
+    .source-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ========== MAIN LAYOUT ========== */
+    .main-layout {
+      display: flex;
+      height: calc(100vh - 61px);
+    }
+
+    /* ========== FILTER SIDEBAR ========== */
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px;
+    }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .filter-section {
+      margin-bottom: 24px;
+    }
+    .filter-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-count {
+      font-size: 10px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-chip {
+      padding: 6px 12px;
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .filter-chip:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .filter-chip.active {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .filter-select {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+    .filter-select:focus { border-color: var(--accent); }
+
+    .filter-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .filter-range input {
+      flex: 1;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      width: 80px;
+    }
+    .filter-range input:focus { border-color: var(--accent); }
+    .filter-range span { color: var(--text-dim); font-size: 13px; }
+
+    .clear-filters-btn {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 4px;
+    }
+    .clear-filters-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* ========== JOB CARDS GRID ========== */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      transition: margin-right 0.3s ease;
+    }
+    .content-area.overlay-open {
+      margin-right: 480px;
+    }
+    .content-area::-webkit-scrollbar { width: 6px; }
+    .content-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .results-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .results-text {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .results-text strong { color: var(--text); font-weight: 600; }
+    .sort-select {
+      padding: 6px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .jobs-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .job-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      position: relative;
+    }
+    .job-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-light);
+      transform: translateY(-1px);
+    }
+    .job-card.active {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 0 1px var(--accent), var(--shadow);
+    }
+
+    .job-card-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #fff;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .job-card-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .job-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .job-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .job-card-salary {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .job-card-company {
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .job-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .job-card-meta-item {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .job-card-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .skill-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      background: var(--bg);
+      border-radius: 4px;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .skill-tag.palantir {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #10b981;
+    }
+    .job-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .work-type-badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .work-type-badge.remote {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .work-type-badge.hybrid {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+    .work-type-badge.onsite {
+      background: var(--orange-bg);
+      color: var(--orange);
+    }
+    .source-tag {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .posted-date {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* ========== DETAIL OVERLAY ========== */
+    .overlay {
+      position: fixed;
+      top: 61px;
+      right: -500px;
+      width: 480px;
+      height: calc(100vh - 61px);
+      background: var(--bg-overlay);
+      border-left: 1px solid var(--border);
+      z-index: 50;
+      overflow-y: auto;
+      transition: right 0.3s ease;
+      box-shadow: -8px 0 32px rgba(0,0,0,0.4);
+    }
+    .overlay.open {
+      right: 0;
+    }
+    .overlay::-webkit-scrollbar { width: 6px; }
+    .overlay::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .overlay-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg-overlay);
+      z-index: 2;
+    }
+    .overlay-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: all 0.15s;
+    }
+    .overlay-close:hover {
+      background: var(--bg-card-hover);
+      color: var(--text);
+    }
+    .overlay-apply-btn {
+      padding: 8px 20px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .overlay-apply-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .overlay-body {
+      padding: 24px;
+    }
+    .overlay-company-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .overlay-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      object-fit: contain;
+      background: #fff;
+      padding: 6px;
+    }
+    .overlay-company-info h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .overlay-company-info .company-name {
+      font-size: 15px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .overlay-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .meta-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .meta-card-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .meta-card-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .meta-card-value.salary { color: var(--green); }
+
+    .overlay-section {
+      margin-bottom: 24px;
+    }
+    .overlay-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .overlay-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .overlay-description {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+    .overlay-list {
+      list-style: none;
+      padding: 0;
+    }
+    .overlay-list li {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 6px 0;
+      padding-left: 20px;
+      position: relative;
+      line-height: 1.5;
+    }
+    .overlay-list li::before {
+      content: '•';
+      position: absolute;
+      left: 4px;
+      color: var(--accent);
+      font-weight: bold;
+    }
+    .overlay-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .overlay-skill-tag {
+      font-size: 12px;
+      padding: 5px 12px;
+      background: var(--accent-bg);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 6px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .overlay-skill-tag.palantir {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #10b981;
+    }
+    .benefits-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .benefit-tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      background: var(--green-bg);
+      border-radius: 6px;
+      color: var(--green);
+    }
+
+    .company-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .company-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .company-stats {
+      display: flex;
+      gap: 16px;
+    }
+    .company-stat {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .company-stat strong {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* ========== EMPTY STATE ========== */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+    }
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    .empty-state h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .empty-state p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ========== SCROLLBAR GLOBAL ========== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1024px) {
+      .sidebar { width: 240px; min-width: 240px; }
+      .overlay { width: 400px; }
+      .content-area.overlay-open { margin-right: 400px; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .header { padding: 12px 16px; }
+      .search-container { margin: 0 12px; }
+      .source-badges { display: none; }
+      .overlay { width: 100%; }
+      .content-area.overlay-open { margin-right: 0; }
+      .content-area { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">AIJobHunt<span>.ai</span></div>
+    </div>
+    <div class="search-container">
+      <span class="search-icon">&#128269;</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search jobs, companies, skills...">
+    </div>
+    <div class="header-right">
+      <span class="job-count"><strong id="jobCountNum">0</strong> jobs found</span>
+      <div class="source-badges">
+        <span class="source-badge">LinkedIn</span>
+        <span class="source-badge">Indeed</span>
+        <span class="source-badge">Glassdoor</span>
+        <span class="source-badge">Dice</span>
+        <span class="source-badge">+4</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main-layout">
+
+    <!-- FILTER SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Skills -->
+      <div class="filter-section">
+        <div class="filter-title">Skills <span class="filter-count" id="skillFilterCount">0</span></div>
+        <div class="filter-chips" id="skillChips"></div>
+      </div>
+
+      <!-- Work Type -->
+      <div class="filter-section">
+        <div class="filter-title">Work Type</div>
+        <div class="filter-chips" id="workTypeChips">
+          <div class="filter-chip" data-work-type="remote">Remote</div>
+          <div class="filter-chip" data-work-type="hybrid">Hybrid</div>
+          <div class="filter-chip" data-work-type="onsite">On-site</div>
+        </div>
+      </div>
+
+      <!-- Experience -->
+      <div class="filter-section">
+        <div class="filter-title">Experience Level</div>
+        <div class="filter-chips" id="expChips">
+          <div class="filter-chip" data-exp="0-1">New Grad (0-1)</div>
+          <div class="filter-chip" data-exp="2+">Junior (2+)</div>
+          <div class="filter-chip" data-exp="3+">Mid (3+)</div>
+          <div class="filter-chip" data-exp="5+">Senior (5+)</div>
+          <div class="filter-chip" data-exp="7+">Staff (7+)</div>
+          <div class="filter-chip" data-exp="10+">Principal (10+)</div>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="filter-section">
+        <div class="filter-title">Location</div>
+        <select class="filter-select" id="locationFilter">
+          <option value="">All Locations</option>
+        </select>
+      </div>
+
+      <!-- Salary Range -->
+      <div class="filter-section">
+        <div class="filter-title">Salary Range</div>
+        <div class="filter-range">
+          <input type="number" id="salaryMin" placeholder="Min $" step="10000">
+          <span>—</span>
+          <input type="number" id="salaryMax" placeholder="Max $" step="10000">
+        </div>
+      </div>
+
+      <!-- Source -->
+      <div class="filter-section">
+        <div class="filter-title">Source</div>
+        <select class="filter-select" id="sourceFilter">
+          <option value="">All Sources</option>
+        </select>
+      </div>
+
+      <!-- Clear -->
+      <button class="clear-filters-btn" id="clearFiltersBtn">Clear All Filters</button>
+    </aside>
+
+    <!-- JOB CARDS -->
+    <main class="content-area" id="contentArea">
+      <div class="results-bar">
+        <span class="results-text">Showing <strong id="resultCount">0</strong> jobs</span>
+        <select class="sort-select" id="sortSelect">
+          <option value="newest">Newest First</option>
+          <option value="salary-high">Highest Salary</option>
+          <option value="salary-low">Lowest Salary</option>
+          <option value="company">Company A-Z</option>
+        </select>
+      </div>
+      <div class="jobs-grid" id="jobsGrid"></div>
+    </main>
+
+    <!-- DETAIL OVERLAY -->
+    <div class="overlay" id="overlay">
+      <div class="overlay-header">
+        <button class="overlay-close" id="overlayClose">&times;</button>
+        <a class="overlay-apply-btn" id="applyBtn" href="#" target="_blank" rel="noopener">Apply Now</a>
+      </div>
+      <div class="overlay-body" id="overlayBody"></div>
+    </div>
+  </div>
+
+  <script src="data/jobs.js"></script>
+  <script>
+    // ========== STATE ==========
+    const state = {
+      jobs: window.JOBS_DATA || [],
+      filteredJobs: [],
+      selectedJobId: null,
+      search: '',
+      filters: {
+        skills: new Set(),
+        workTypes: new Set(),
+        experience: new Set(),
+        location: '',
+        salaryMin: null,
+        salaryMax: null,
+        source: ''
+      },
+      sort: 'newest'
+    };
+
+    // ========== INIT ==========
+    function init() {
+      buildFilterOptions();
+      applyFilters();
+      bindEvents();
+    }
+
+    // ========== BUILD FILTER OPTIONS ==========
+    function buildFilterOptions() {
+      // Extract all unique skills
+      const skillSet = new Set();
+      state.jobs.forEach(j => j.skills.forEach(s => skillSet.add(s)));
+      const skills = Array.from(skillSet).sort();
+
+      // Prioritize Palantir to the top
+      const palantirSkills = skills.filter(s => s.toLowerCase().includes('palantir'));
+      const otherSkills = skills.filter(s => !s.toLowerCase().includes('palantir'));
+      const orderedSkills = [...palantirSkills, ...otherSkills];
+
+      const skillChips = document.getElementById('skillChips');
+      skillChips.innerHTML = orderedSkills.map(skill => {
+        const isPalantir = skill.toLowerCase().includes('palantir');
+        return `<div class="filter-chip${isPalantir ? ' palantir-skill' : ''}" data-skill="${escapeHtml(skill)}">${escapeHtml(skill)}</div>`;
+      }).join('');
+
+      // Locations
+      const locations = [...new Set(state.jobs.map(j => j.location))].sort();
+      const locSelect = document.getElementById('locationFilter');
+      locations.forEach(loc => {
+        const opt = document.createElement('option');
+        opt.value = loc;
+        opt.textContent = loc;
+        locSelect.appendChild(opt);
+      });
+
+      // Sources
+      const sources = [...new Set(state.jobs.map(j => j.source))].sort();
+      const srcSelect = document.getElementById('sourceFilter');
+      sources.forEach(src => {
+        const opt = document.createElement('option');
+        opt.value = src;
+        opt.textContent = src;
+        srcSelect.appendChild(opt);
+      });
+    }
+
+    // ========== BIND EVENTS ==========
+    function bindEvents() {
+      // Search
+      document.getElementById('searchInput').addEventListener('input', debounce(e => {
+        state.search = e.target.value.trim().toLowerCase();
+        applyFilters();
+      }, 200));
+
+      // Skill chips
+      document.getElementById('skillChips').addEventListener('click', e => {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        const skill = chip.dataset.skill;
+        if (state.filters.skills.has(skill)) {
+          state.filters.skills.delete(skill);
+          chip.classList.remove('active');
+        } else {
+          state.filters.skills.add(skill);
+          chip.classList.add('active');
+        }
+        document.getElementById('skillFilterCount').textContent = state.filters.skills.size;
+        applyFilters();
+      });
+
+      // Work type chips
+      document.getElementById('workTypeChips').addEventListener('click', e => {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        const type = chip.dataset.workType;
+        if (state.filters.workTypes.has(type)) {
+          state.filters.workTypes.delete(type);
+          chip.classList.remove('active');
+        } else {
+          state.filters.workTypes.add(type);
+          chip.classList.add('active');
+        }
+        applyFilters();
+      });
+
+      // Experience chips
+      document.getElementById('expChips').addEventListener('click', e => {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        const exp = chip.dataset.exp;
+        if (state.filters.experience.has(exp)) {
+          state.filters.experience.delete(exp);
+          chip.classList.remove('active');
+        } else {
+          state.filters.experience.add(exp);
+          chip.classList.add('active');
+        }
+        applyFilters();
+      });
+
+      // Location
+      document.getElementById('locationFilter').addEventListener('change', e => {
+        state.filters.location = e.target.value;
+        applyFilters();
+      });
+
+      // Salary
+      document.getElementById('salaryMin').addEventListener('input', debounce(e => {
+        state.filters.salaryMin = e.target.value ? parseInt(e.target.value) : null;
+        applyFilters();
+      }, 300));
+      document.getElementById('salaryMax').addEventListener('input', debounce(e => {
+        state.filters.salaryMax = e.target.value ? parseInt(e.target.value) : null;
+        applyFilters();
+      }, 300));
+
+      // Source
+      document.getElementById('sourceFilter').addEventListener('change', e => {
+        state.filters.source = e.target.value;
+        applyFilters();
+      });
+
+      // Sort
+      document.getElementById('sortSelect').addEventListener('change', e => {
+        state.sort = e.target.value;
+        applyFilters();
+      });
+
+      // Clear filters
+      document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+        state.filters.skills.clear();
+        state.filters.workTypes.clear();
+        state.filters.experience.clear();
+        state.filters.location = '';
+        state.filters.salaryMin = null;
+        state.filters.salaryMax = null;
+        state.filters.source = '';
+        state.search = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('locationFilter').value = '';
+        document.getElementById('sourceFilter').value = '';
+        document.getElementById('salaryMin').value = '';
+        document.getElementById('salaryMax').value = '';
+        document.querySelectorAll('.filter-chip.active').forEach(c => c.classList.remove('active'));
+        document.getElementById('skillFilterCount').textContent = '0';
+        applyFilters();
+      });
+
+      // Overlay close
+      document.getElementById('overlayClose').addEventListener('click', closeOverlay);
+
+      // Escape key
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeOverlay();
+      });
+
+      // Job card clicks (delegation)
+      document.getElementById('jobsGrid').addEventListener('click', e => {
+        const card = e.target.closest('.job-card');
+        if (!card) return;
+        const jobId = parseInt(card.dataset.jobId);
+        openOverlay(jobId);
+      });
+    }
+
+    // ========== FILTER & SORT ==========
+    function applyFilters() {
+      let jobs = [...state.jobs];
+
+      // Search
+      if (state.search) {
+        const q = state.search;
+        jobs = jobs.filter(j =>
+          j.title.toLowerCase().includes(q) ||
+          j.company.toLowerCase().includes(q) ||
+          j.skills.some(s => s.toLowerCase().includes(q)) ||
+          j.location.toLowerCase().includes(q) ||
+          j.description.toLowerCase().includes(q)
+        );
+      }
+
+      // Skills filter (AND logic — job must have ALL selected skills)
+      if (state.filters.skills.size > 0) {
+        jobs = jobs.filter(j =>
+          [...state.filters.skills].some(skill =>
+            j.skills.map(s => s.toLowerCase()).includes(skill.toLowerCase())
+          )
+        );
+      }
+
+      // Work type
+      if (state.filters.workTypes.size > 0) {
+        jobs = jobs.filter(j => state.filters.workTypes.has(j.workType));
+      }
+
+      // Experience
+      if (state.filters.experience.size > 0) {
+        jobs = jobs.filter(j => state.filters.experience.has(j.experience));
+      }
+
+      // Location
+      if (state.filters.location) {
+        jobs = jobs.filter(j => j.location === state.filters.location);
+      }
+
+      // Salary
+      if (state.filters.salaryMin) {
+        jobs = jobs.filter(j => j.salaryMax >= state.filters.salaryMin);
+      }
+      if (state.filters.salaryMax) {
+        jobs = jobs.filter(j => j.salaryMin <= state.filters.salaryMax);
+      }
+
+      // Source
+      if (state.filters.source) {
+        jobs = jobs.filter(j => j.source === state.filters.source);
+      }
+
+      // Sort
+      switch (state.sort) {
+        case 'newest':
+          jobs.sort((a, b) => new Date(b.postedDate) - new Date(a.postedDate));
+          break;
+        case 'salary-high':
+          jobs.sort((a, b) => b.salaryMax - a.salaryMax);
+          break;
+        case 'salary-low':
+          jobs.sort((a, b) => a.salaryMin - b.salaryMin);
+          break;
+        case 'company':
+          jobs.sort((a, b) => a.company.localeCompare(b.company));
+          break;
+      }
+
+      state.filteredJobs = jobs;
+      renderJobs();
+    }
+
+    // ========== RENDER JOBS ==========
+    function renderJobs() {
+      const grid = document.getElementById('jobsGrid');
+      const count = state.filteredJobs.length;
+      document.getElementById('resultCount').textContent = count;
+      document.getElementById('jobCountNum').textContent = count;
+
+      if (count === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">&#128270;</div>
+            <h3>No jobs match your filters</h3>
+            <p>Try adjusting your search or removing some filters</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = state.filteredJobs.map(job => {
+        const isActive = job.id === state.selectedJobId;
+        const daysAgo = getDaysAgo(job.postedDate);
+        return `
+          <div class="job-card${isActive ? ' active' : ''}" data-job-id="${job.id}">
+            <img class="job-card-logo" src="${escapeHtml(job.companyLogo)}" alt="${escapeHtml(job.company)}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22><rect width=%2248%22 height=%2248%22 fill=%22%23333%22 rx=%228%22/><text x=%2224%22 y=%2230%22 text-anchor=%22middle%22 fill=%22%23888%22 font-size=%2218%22>${escapeHtml(job.company[0])}</text></svg>'">
+            <div class="job-card-content">
+              <div class="job-card-header">
+                <div class="job-card-title">${escapeHtml(job.title)}</div>
+                <div class="job-card-salary">${escapeHtml(job.salary)}</div>
+              </div>
+              <div class="job-card-company">${escapeHtml(job.company)}</div>
+              <div class="job-card-meta">
+                <span class="job-card-meta-item">&#128205; ${escapeHtml(job.location)}</span>
+                <span class="job-card-meta-item">&#128188; ${escapeHtml(job.experience)} yrs</span>
+                <span class="work-type-badge ${job.workType}">${job.workType}</span>
+              </div>
+              <div class="job-card-skills">
+                ${job.skills.slice(0, 5).map(s =>
+                  `<span class="skill-tag${s.toLowerCase().includes('palantir') ? ' palantir' : ''}">${escapeHtml(s)}</span>`
+                ).join('')}
+                ${job.skills.length > 5 ? `<span class="skill-tag">+${job.skills.length - 5}</span>` : ''}
+              </div>
+              <div class="job-card-footer">
+                <span class="source-tag">via ${escapeHtml(job.source)}</span>
+                <span class="posted-date">${daysAgo === 0 ? 'Today' : daysAgo === 1 ? 'Yesterday' : daysAgo + 'd ago'}</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ========== OVERLAY ==========
+    function openOverlay(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+
+      state.selectedJobId = jobId;
+      renderJobs(); // re-render to show active state
+
+      const body = document.getElementById('overlayBody');
+      body.innerHTML = `
+        <div class="overlay-company-row">
+          <img class="overlay-logo" src="${escapeHtml(job.companyLogo)}" alt="${escapeHtml(job.company)}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2256%22 height=%2256%22><rect width=%2256%22 height=%2256%22 fill=%22%23333%22 rx=%2212%22/><text x=%2228%22 y=%2236%22 text-anchor=%22middle%22 fill=%22%23888%22 font-size=%2222%22>${escapeHtml(job.company[0])}</text></svg>'">
+          <div class="overlay-company-info">
+            <h2>${escapeHtml(job.title)}</h2>
+            <div class="company-name">${escapeHtml(job.company)}</div>
+          </div>
+        </div>
+
+        <div class="overlay-meta-grid">
+          <div class="meta-card">
+            <div class="meta-card-label">Compensation</div>
+            <div class="meta-card-value salary">${escapeHtml(job.salary)}</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card-label">Location</div>
+            <div class="meta-card-value">${escapeHtml(job.location)}</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card-label">Work Type</div>
+            <div class="meta-card-value" style="text-transform:capitalize">${job.workType}</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card-label">Experience</div>
+            <div class="meta-card-value">${escapeHtml(job.experience)} years</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card-label">Source</div>
+            <div class="meta-card-value">${escapeHtml(job.source)}</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-card-label">Posted</div>
+            <div class="meta-card-value">${formatDate(job.postedDate)}</div>
+          </div>
+        </div>
+
+        <div class="overlay-section">
+          <div class="overlay-section-title">Skills Required</div>
+          <div class="overlay-skills">
+            ${job.skills.map(s =>
+              `<span class="overlay-skill-tag${s.toLowerCase().includes('palantir') ? ' palantir' : ''}">${escapeHtml(s)}</span>`
+            ).join('')}
+          </div>
+        </div>
+
+        <div class="overlay-section">
+          <div class="overlay-section-title">Job Description</div>
+          <p class="overlay-description">${escapeHtml(job.description)}</p>
+        </div>
+
+        <div class="overlay-section">
+          <div class="overlay-section-title">Requirements</div>
+          <ul class="overlay-list">
+            ${job.requirements.map(r => `<li>${escapeHtml(r)}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="overlay-section">
+          <div class="overlay-section-title">Benefits</div>
+          <div class="benefits-grid">
+            ${job.benefits.map(b => `<span class="benefit-tag">${escapeHtml(b)}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="overlay-section">
+          <div class="overlay-section-title">About ${escapeHtml(job.company)}</div>
+          <div class="company-card">
+            <p>${escapeHtml(job.companyDescription)}</p>
+            <div class="company-stats">
+              <span class="company-stat"><strong>Size:</strong> ${escapeHtml(job.companySize)}</span>
+              <span class="company-stat"><strong>Founded:</strong> ${escapeHtml(job.companyFounded)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('applyBtn').href = job.applyUrl;
+      document.getElementById('overlay').classList.add('open');
+      document.getElementById('contentArea').classList.add('overlay-open');
+    }
+
+    function closeOverlay() {
+      state.selectedJobId = null;
+      document.getElementById('overlay').classList.remove('open');
+      document.getElementById('contentArea').classList.remove('overlay-open');
+      renderJobs();
+    }
+
+    // ========== UTILITIES ==========
+    function escapeHtml(str) {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function debounce(fn, delay) {
+      let timer;
+      return function (...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+      };
+    }
+
+    function getDaysAgo(dateStr) {
+      const d = new Date(dateStr);
+      const now = new Date();
+      return Math.floor((now - d) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleDateString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric'
+      });
+    }
+
+    // ========== BOOT ==========
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
